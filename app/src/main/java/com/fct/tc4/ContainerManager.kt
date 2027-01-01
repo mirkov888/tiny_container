@@ -392,22 +392,39 @@ object ContainerManager {
                     val adaptToScreenSize = feature["adapt_to_screen_size"] as? Boolean ?: continue
                     val scaleRatio = (feature["scale_ratio"] as? Number)?.toDouble() ?: continue
                     val useUnixSocket = feature["use_unix_socket"] as? Boolean ?: true
+                    MoraFix.preflight(app)
+                    MoraFix.log(app, "avnc: mulai, unixSocket=$useUnixSocket, menunggu server maks 60 detik")
                     Global.sendCommand(command)
+                    var finalLink = link
+                    var finalUnix = useUnixSocket
                     if (useUnixSocket) {
                         if (!waitForFile("${app.filesDir.absolutePath}/tmp/.tiny.vnc")) {
-                            continue
+                            MoraFix.log(app, "avnc: socket unix tidak muncul 60 detik, fallback TCP 5904")
+                            if (waitForPort(5904, 10_000)) {
+                                finalLink = "vnc://127.0.0.1:5904"
+                                finalUnix = false
+                            } else {
+                                MoraFix.log(app, "avnc FAIL: socket unix dan TCP 5904 tidak siap")
+                                continue
+                            }
                         }
                     } else {
                         val port = extractPort(link)
                         Log.d(TAG, "avnc: link=$link port=$port waiting for port...")
                         if (port == null) continue
                         if (!waitForPort(port)) {
-                            Log.e(TAG, "avnc: port=$port not ready, giving up")
-                            continue
+                            MoraFix.log(app, "avnc: port $port tidak siap 60 detik, fallback socket unix")
+                            if (waitForFile("${app.filesDir.absolutePath}/tmp/.tiny.vnc", 10_000)) {
+                                finalUnix = true
+                            } else {
+                                MoraFix.log(app, "avnc FAIL: TCP dan socket unix tidak siap")
+                                continue
+                            }
                         }
                     }
+                    MoraFix.log(app, "avnc: server siap, membuka viewer unixSocket=$finalUnix link=$finalLink")
                     _navigationEvents.tryEmit(
-                        GuiNavigationEvent.OpenAvnc(link, adaptToScreenSize, scaleRatio, useUnixSocket)
+                        GuiNavigationEvent.OpenAvnc(finalLink, adaptToScreenSize, scaleRatio, finalUnix)
                     )
                 }
                 "x11" -> {
@@ -686,7 +703,7 @@ object ContainerManager {
         return portRegex.find(link)?.groupValues?.get(1)?.toIntOrNull()
     }
 
-    private suspend fun waitForPort(port: Int, timeoutMs: Long = 15_000): Boolean {
+    private suspend fun waitForPort(port: Int, timeoutMs: Long = 60_000): Boolean {
         return withTimeoutOrNull(timeoutMs) {
             while (true) {
                 if (checkTcpPort(port) || checkUdpPort(port)) {
@@ -716,7 +733,7 @@ object ContainerManager {
         }
     }
 
-    private suspend fun waitForFile(filePath: String, timeoutMs: Long = 15_000): Boolean {
+    private suspend fun waitForFile(filePath: String, timeoutMs: Long = 60_000): Boolean {
         val file = File(filePath)
         var timer = 0
         while (timeoutMs > timer) {
