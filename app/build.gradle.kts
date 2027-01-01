@@ -26,19 +26,33 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fct.tc4"
+        applicationId = "com.mora.tinycontainer"
         minSdk = 28
         targetSdk = 37
-        versionCode = 4
-        versionName = "4.2.3"
+        versionCode = 5
+        versionName = "4.2.3-mora.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters.add("arm64-v8a")
         }
     }
 
+    signingConfigs {
+        create("mora") {
+            val ks = System.getenv("MORA_KEYSTORE_FILE")
+            if (!ks.isNullOrBlank()) {
+                storeFile = file(ks)
+                storePassword = System.getenv("MORA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MORA_KEY_ALIAS")
+                keyPassword = System.getenv("MORA_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (!System.getenv("MORA_KEYSTORE_FILE").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("mora")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
