@@ -226,6 +226,14 @@ class MainActivity : AppCompatActivity() {
                 fragment?.onNotificationAction()
                 true
             }
+            R.id.installMoraLauncher -> {
+                com.fct.tc4.MoraFix.installMoraLauncher(this)
+                true
+            }
+            R.id.shareMoraLog -> {
+                com.fct.tc4.MoraFix.shareLog(this)
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -320,6 +328,7 @@ class MainActivity : AppCompatActivity() {
             ACTION_STOP_CONTAINER_CONFIRM -> onStopContainerConfirmLaunch()
             Intent.ACTION_MAIN -> onNormalLaunch()
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> onImportFile(intent)
+            com.fct.tc4.StartDebianActivity.ACTION_START_DEBIAN -> onStartDebianLaunch()
             ACTION_SHORTCUT -> onShortcutLaunch(intent)
             else -> onNormalLaunch()
         }
@@ -520,6 +529,31 @@ class MainActivity : AppCompatActivity() {
             }
             else -> {}
         }
+    }
+
+    /** Mora Launcher geser kanan: mulai Debian default, langsung ke VNC. Idempotent. */
+    private fun onStartDebianLaunch() {
+        intent?.let { it.action = null }
+        val active = ContainerManager.activeCode
+        val code = active
+            ?: Global.autoLaunch.takeIf { it.isNotEmpty() && it in Global.installedContainers }
+            ?: Global.installedContainers.firstOrNull()
+        if (code == null) {
+            com.fct.tc4.MoraFix.log(this, "START_DEBIAN: belum ada container terinstall")
+            if (viewModel.screen.value is MainViewModel.Screen.Init) onNormalLaunch()
+            return
+        }
+        com.fct.tc4.MoraFix.log(this, "START_DEBIAN: code=$code active=$active")
+        val running = ContainerManager.runState.value as? ContainerRunState.Running
+        viewModel.navigateTo(MainViewModel.Screen.ContainerMain(code))
+        if (running?.code == code) {
+            lifecycleScope.launch {
+                delay(150)
+                (supportFragmentManager.findFragmentByTag("ContainerMain") as? ContainerMainFragment)
+                    ?.onEnterGui()
+            }
+        }
+        // Belum jalan: ContainerMain memulai service dan autoLaunchGui membuka VNC.
     }
 
     companion object {
