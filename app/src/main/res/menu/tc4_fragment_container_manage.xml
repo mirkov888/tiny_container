@@ -14,4 +14,12 @@
         android:icon="@drawable/download_24dp_1f1f1f_fill0_wght400_grad0_opsz24"
         app:iconTint="?attr/colorControlNormal"
         app:showAsAction="ifRoom|withText" />
+    <item
+        android:id="@+id/installMoraLauncher"
+        android:title="Install Mora Launcher"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/shareMoraLog"
+        android:title="Bagikan Log Mora"
+        app:showAsAction="never" />
 </menu>
