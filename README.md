@@ -86,3 +86,10 @@ Thanks to vinceliuice's [Fluent](https://github.com/vinceliuice/Fluent-gtk-theme
 Thanks to lxgw's [Xiaolai Font](https://github.com/lxgw/kose-font) project — the default font used by containers.  
 Thanks to the [debian](https://www.debian.org/) project and all the open-source maintainers who form the foundation of the containers! All containers currently used in this project are based on Debian.  
 Thanks to all Tiny Computer (and Tiny Container) contributors, users, and everyone who believes in this project.
+## Mora Tiny Container (fork)
+
+Fork oleh Mora dari tiny_container (Cateners), lisensi GPL-3.0 tetap, kredit upstream dipertahankan.
+Package `com.mora.tinycontainer` berdampingan dengan aslinya. Perubahan mora.1: tunggu VNC 60 detik
+dengan fallback unix socket/TCP 5904, raw encoding untuk Xtigervnc, preflight + log yang bisa
+dibagikan (menu Bagikan Log Mora), deteksi config kernel, dan menu Install Mora Launcher
+(APK terbundel, tidak mengubah default home).
