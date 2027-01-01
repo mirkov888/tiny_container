@@ -145,7 +145,16 @@ class ContainerMainFragment : Fragment() {
                             val profile = VncUri(uri.toString()).toServerProfile().apply {
                                 resizeRemoteDesktop = event.adaptToScreenSize
                                 resizeRemoteDesktopScaleFactor = 4F.pow(event.scaleRatio.toFloat())
+                                // Mora: encoding paling kompatibel untuk Xtigervnc lokal,
+                                // raw menghindari frame pertama tertahan di encoding kompresi.
+                                useRawEncoding = true
+                                imageQuality = 5
+                                serverTypeHint = "tigervnc"
                             }
+                            com.fct.tc4.MoraFix.log(
+                                requireContext(),
+                                "avnc viewer dibuka, raw encoding, resize=${event.adaptToScreenSize}"
+                            )
                             val intent = createVncIntent(requireContext(), profile)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             requireContext().startActivity(intent)
