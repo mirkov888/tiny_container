@@ -50,7 +50,9 @@ jobs:
           MORA_KEYSTORE_PASSWORD: ${{ secrets.MORA_KEYSTORE_PASSWORD }}
           MORA_KEY_ALIAS: ${{ secrets.MORA_KEY_ALIAS }}
           MORA_KEY_PASSWORD: ${{ secrets.MORA_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
 
       - name: Rename APK
         run: |
